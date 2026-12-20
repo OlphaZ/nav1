@@ -109,28 +109,46 @@
     <h1>提交网站</h1>
     <p>欢迎推荐优质网站！我们会尽快审核并添加到导航中。</p>
 
-    <form action="https://api.web3forms.com/submit" method="POST">
-      
-      <input type="hidden" name="access_key" value="c50c7570-be4b-4baa-8f5c-0c25c93486b5">
-
-      <input type="hidden" name="subject" value="导航站新网址提交">
-      
-      <input type="hidden" name="from_name" value="导航网站提交表单">
-
-      <label for="name">网站名称:</label>
-      <input type="text" id="name" name="name" placeholder="请输入网站名称" required>
+    <form id="submit-form" enctype="multipart/form-data">
+        <label for="name">网站名称:</label>
+      <input type="text" id="name" name="fi-text-name" placeholder="请输入网站名称" required>
 
       <label for="url">网站URL:</label>
-      <input type="text" id="url" name="url" placeholder="请输入网站链接（例如：www.example.com）" required>
+      <input type="text" id="url" name="fi-text-url" placeholder="请输入网站链接（例如：www.example.com）" required>
 
       <label for="description">网站描述:</label>
-      <textarea id="description" name="description" placeholder="请简要描述网站内容" required></textarea>
+      <textarea id="description" name="fi-text-description" placeholder="请简要描述网站内容" required></textarea>
 	  
       <label for="email">您的联系邮箱 (选填):</label>
-      <input type="email" id="email" name="email" placeholder="选填，方便我们联系您">
-
+      <input type="email" id="email" name="fi-sender-email" placeholder="选填，方便我们联系您">
+      <input type="hidden" name="_gotcha" style="display:none !important" >
       <button type="submit">提交</button>
+      <div id="form-status" role="status" aria-live="polite"></div>
     </form>
   </div>
+  <script src="https://forminit.com/sdk/v1/forminit.js"></script>
+  <script>
+    const form = document.getElementById("submit-form");
+    const status = document.getElementById("form-status");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      button.disabled = true;
+      status.textContent = "正在提交...";
+      try {
+        if (typeof Forminit === "undefined") throw new Error("表单服务加载失败，请刷新后重试。");
+        const data = new FormData(form);
+        if (!data.get("fi-sender-email")) data.delete("fi-sender-email");
+        const { error } = await new Forminit().submit("v2ghdahczhw", data);
+        if (error) throw error;
+        status.textContent = "提交成功！感谢推荐。";
+        form.reset();
+      } catch (error) {
+        status.textContent = "提交失败，请稍后重试。" + (error.message ? ` (${error.message})` : "");
+      } finally {
+        button.disabled = false;
+      }
+    });
+    </script>
 </body>
 </html>
